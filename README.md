@@ -56,6 +56,22 @@ curl http://localhost:8020/health
 解析対象の動画はコンテナから参照できるパスに配置し、APIの `file_path` に指定する。
 `splat-highlight-pilot` と連携する場合は、同じ外部ボリュームを利用する。
 
+## 自動リロードの切り替え
+
+通常起動では自動リロードは OFF です。開発時だけ追加の Compose ファイルを指定すると、Uvicorn が `/app/src` 配下の Python ファイルの変更を監視します。
+切り替え時は app が再作成されるため、`curl http://localhost:8020/processing` で `busy` が `false` であることを確認してください。
+Docker VMM では `cd -P ~/workspace/splatoon-battle-analyzer` で移動してから実行してください。
+
+```bash
+# 開発時に ON
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d app
+
+# 通常運用に戻すときは OFF
+docker compose up -d app
+```
+
+`docker compose restart app` ではモードは切り替わりません。
+
 ## 環境変数
 
 | 変数 | 用途 | 既定値 |
