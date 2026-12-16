@@ -18,4 +18,4 @@ services:
 volumes:
   shared-data:
     external: true
-    name: shared-data
+    name: ${SPLAT_SHARED_VOLUME:-shared_splatoon-battle-analyzer_splat-highlight-pilot_media}

@@ -23,7 +23,11 @@ Agent Gateway、llm-playground、共有ネットワーク `llm-network` は使�
 
 ## クイックスタート
 
-前提はDocker / Docker Compose、Gemini APIキー、CloudflareアカウントIDとWorkers AIを実行できるAPIトークン。入力動画の共有にはDocker volume `shared-data` を使用する。
+前提はDocker / Docker Compose、Gemini APIキー、CloudflareアカウントIDとWorkers AIを実行できるAPIトークン。入力動画の共有には `shared_splatoon-battle-analyzer_splat-highlight-pilot_media` を使用する。
+
+両サービスは同じ Docker Engine 上の外部ボリュームを `/shared-data` にマウントします。
+新規構築では初回起動前に一度だけ作成します。既存の `shared-data` を引き続き使う場合は作成を省略し、両方の `.env` に `SPLAT_SHARED_VOLUME=shared-data` を設定してください。
+名前を変えてもデータは移行されません。開発用・本番用ともに、連携する二つのサービスの設定をそろえてください。
 
 ```bash
 # 1. リポジトリを取得し、設定ファイルを作成
@@ -35,7 +39,11 @@ cp .env.example .env
 # LOWER_ANALYSIS_PROVIDER=clef が既定。Geminiに戻す場合は gemini を指定
 
 # 3. 共有データ用volumeを準備（既存の場合はそのまま利用）
-docker volume create shared-data
+docker volume create \
+  --label local.vmm.volume.scope=shared \
+  --label local.vmm.volume.projects=splatoon-battle-analyzer,splat-highlight-pilot \
+  --label local.vmm.volume.services=splatoon-battle-analyzer/app,splat-highlight-pilot/api \
+  shared_splatoon-battle-analyzer_splat-highlight-pilot_media
 
 # 4. 本サービスを起動
 docker compose up -d --build app
@@ -46,7 +54,7 @@ curl http://localhost:8020/health
 
 `.env` はGit管理対象外。APIキーをコミットしないこと。
 解析対象の動画はコンテナから参照できるパスに配置し、APIの `file_path` に指定する。
-`splat-highlight-pilot` と連携する場合は、同じ `shared-data` volumeを利用する。
+`splat-highlight-pilot` と連携する場合は、同じ外部ボリュームを利用する。
 
 ## 環境変数
 
